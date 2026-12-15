@@ -31,6 +31,10 @@ The included private Postgres service stores users, links and visits. Its volume
 
 The wrapper runs the upstream migrations, seeds a verified admin with a bcrypt hash, then starts Kutt. The generated `JWT_SECRET` signs sessions. Changing it logs everyone out. A setup page explains missing variables or database problems. Check the deploy logs if that page appears. Railway checks `/api/health`.
 
+**Memory.** With 0.5 GB or 1 GB per service, repeated page requests and redirects used about 175 MiB for Kutt and 46 MiB for Postgres. Allow roughly $2–3 per month for memory at that level, plus CPU, storage and traffic. Busy campaigns can use more.
+
+The public setup API stays disabled even if the last user deletes their account. In that case, set new initial credentials and redeploy to create the owner again.
+
 ## Why Deploy Kutt on Railway?
 
 Railway supplies a public HTTPS domain, private database networking and persistent volumes. Use a single replica with each volume.
