@@ -1,0 +1,142 @@
+{
+  "buckets": {},
+  "services": {
+    "3a20322d-7c12-48c8-a585-461e2482a979": {
+      "icon": "https://raw.githubusercontent.com/thedevs-network/kutt/v3.2.6/static/images/logo.png",
+      "name": "Kutt",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/kutt",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "healthcheckPath": "/api/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/kutt/custom"
+      },
+      "volumeMounts": {
+        "1045f4b6-3655-418f-8304-6975b1507595": {
+          "mountPath": "/kutt/custom"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:3000": {
+            "port": 3000
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "3000",
+          "description": "Web port. Keep this in sync with the public domain.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Allow time for database setup on the first start.",
+          "isOptional": false
+        },
+        "DEFAULT_DOMAIN": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Short link hostname without https:// or a path.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Initial owner email. Set before the first deployment.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Initial password, 12 to 64 characters. Change it in Settings after setup.",
+          "isOptional": false
+        },
+        "JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs login cookies. Changing it ends existing sessions.",
+          "isOptional": false
+        },
+        "DB_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private Postgres host.",
+          "isOptional": false
+        },
+        "DB_NAME": {
+          "defaultValue": "${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres database.",
+          "isOptional": false
+        },
+        "DB_USER": {
+          "defaultValue": "${{Postgres.POSTGRES_USER}}",
+          "description": "Postgres user.",
+          "isOptional": false
+        },
+        "DB_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Generated Postgres password.",
+          "isOptional": false
+        }
+      }
+    },
+    "ae886b8b-b24a-4c35-95af-748003b0129a": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB'"
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "9502e3e6-995a-4be8-9792-c31285679cee": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Private database user.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database password, generated at deploy.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "kutt",
+          "description": "Database created on the first boot.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory: a folder inside the volume (the volume root holds lost+found).",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection string on the private network, for your own tools.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

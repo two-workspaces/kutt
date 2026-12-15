@@ -1,0 +1,5 @@
+FROM kutt/kutt:v3.2.6
+WORKDIR /kutt
+ENV DB_CLIENT=pg ENABLE_RATE_LIMIT=true DISALLOW_REGISTRATION=true DISALLOW_ANONYMOUS_LINKS=true
+COPY railway.js ./
+ENTRYPOINT ["node","railway.js"]

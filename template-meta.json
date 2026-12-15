@@ -1,0 +1,7 @@
+{
+  "name": "Kutt",
+  "short_name": "Kutt Server",
+  "description": "Private URL shortener with custom links, click stats and a REST API",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/thedevs-network/kutt/v3.2.6/static/images/logo.png"
+}
