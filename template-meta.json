@@ -3,5 +3,6 @@
   "short_name": "Kutt Server",
   "description": "Private URL shortener with custom links, click stats and a REST API",
   "category": "Other",
-  "image": "https://raw.githubusercontent.com/thedevs-network/kutt/v3.2.6/static/images/logo.png"
+  "image": "https://raw.githubusercontent.com/thedevs-network/kutt/v3.2.6/static/images/logo.png",
+  "id": "768ca579-2fd3-4f7a-92cb-de46b002382a"
 }

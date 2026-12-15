@@ -64,10 +64,15 @@ async function main() {
     if (!await run('railway.js','seed'))
       return explain('Owner setup failed. Check ADMIN_EMAIL and ADMIN_PASSWORD (12–64 characters).')
     if (notice) await new Promise(resolve => notice.close(resolve))
-    await run('server/server.js','--production')
+    await run('railway.js','serve','--production')
     explain('Kutt stopped. Retrying in 30 seconds.')
     await sleep(30000)
   }
 }
-if (process.argv[2] === 'seed') seed().catch(e => { console.error(e.code || 'Seed failed'); process.exitCode=1 })
+if (process.argv[2] === 'serve') {
+  // Even if the last user deletes their account, never reopen public setup.
+  const auth = require('./server/handlers/auth.handler')
+  auth.createAdminUser = async (_, res) => res.status(403).json({error:'Owner setup is private.'})
+  require('./server/server')
+} else if (process.argv[2] === 'seed') seed().catch(e => { console.error(e.code || 'Seed failed'); process.exitCode=1 })
 else main().catch(() => explain('Could not start Kutt. Check the service settings.'))
